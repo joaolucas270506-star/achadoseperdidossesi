@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SESI RORAIMA - Achados e Perdidos</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2ff 0%, #d9e4fc 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        :root {
+            --sesi-deep: #0A2B4E;
+            --sesi-primary: #1E4A7A;
+            --sesi-sky: #3B82F6;
+            --sesi-light: #EFF6FF;
+            --sesi-accent: #0F52BA;
+            --sesi-card: #FFFFFF;
+            --sesi-shadow: rgba(0, 20, 50, 0.1);
+            --sesi-border: #C7D9F0;
+            --sesi-success: #10B981;
+            --sesi-danger: #EF4444;
+        }
+
+        /* TOAST NOTIFICATION - ANIMAÇÃO FLUTUANTE */
+        .toast-notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 3000;
+            min-width: 300px;
+            max-width: 420px;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.2);
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border-left: 6px solid;
+            backdrop-filter: blur(2px);
+        }
+        .toast-notification.show {
+            transform: translateX(0);
+        }
+        .toast-success {
+            border-left-color: var(--sesi-success);
+            background: #ffffff;
+        }
+        .toast-error {
+            border-left-color: var(--sesi-danger);
+            background: #ffffff;
+        }
+        .toast-icon {
+            font-size: 1.8rem;
+        }
+        .toast-success .toast-icon { color: var(--sesi-success); }
+        .toast-error .toast-icon { color: var(--sesi-danger); }
+        .toast-content {
+            flex: 1;
+        }
+        .toast-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+        .toast-message {
+            font-size: 0.85rem;
+            color: #4b5563;
+        }
+        .toast-close {
+            cursor: pointer;
+            color: #9ca3af;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .toast-close:hover { color: #4b5563; }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--sesi-card);
+            border-radius: 2rem;
+            padding: 1.2rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px -5px var(--sesi-shadow);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 8px solid var(--sesi-sky);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .logo-sesi {
+            background: var(--sesi-deep);
+            width: 55px;
+            height: 55px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 1.8rem;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-text h1 {
+            font-size: 1.7rem;
+            color: var(--sesi-deep);
+            letter-spacing: -0.3px;
+        }
+
+        .logo-text p {
+            color: var(--sesi-primary);
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            background: #EFF6FF;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            color: var(--sesi-accent);
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid var(--sesi-border);
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 3rem;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            color: var(--sesi-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tab-btn.active {
+            background: var(--sesi-primary);
+            color: white;
+            box-shadow: 0 8px 16px -6px var(--sesi-shadow);
+        }
+
+        .form-card {
+            background: var(--sesi-card);
+            border-radius: 1.8rem;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 30px -12px var(--sesi-shadow);
+            border: 1px solid rgba(59,130,246,0.2);
+        }
+
+        .form-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            color: var(--sesi-deep);
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--sesi-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .input-group input, .input-group select {
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            border: 1.5px solid #E2E8F0;
+            background: #FEFEFE;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--sesi-sky);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        .upload-area {
+            background: #F8FAFE;
+            border: 2px dashed var(--sesi-sky);
+            border-radius: 1.2rem;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .upload-area:hover {
+            background: #EFF6FF;
+            border-color: var(--sesi-accent);
+        }
+        .upload-area i {
+            font-size: 2rem;
+            color: var(--sesi-sky);
+            margin-bottom: 0.5rem;
+        }
+        .preview-container {
+            margin-top: 0.8rem;
+            display: flex;
+            justify-content: center;
+        }
+        .image-preview {
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 1rem;
+            object-fit: contain;
+            background: #f0f2f5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+        .file-info {
+            font-size: 0.75rem;
+            color: #5f7fae;
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--sesi-primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.6rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--sesi-deep);
+            transform: scale(0.98);
+        }
+
+        .btn-success {
+            background: var(--sesi-success);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger {
+            background: var(--sesi-danger);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: scale(0.98);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1.5px solid var(--sesi-border);
+            color: var(--sesi-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-outline:hover {
+            background: #F1F5F9;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .empty-container {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            width: 100%;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #5c6f8c;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            font-size: 1rem;
+            width: 100%;
+        }
+        .empty-message i {
+            font-size: 3rem;
+            color: var(--sesi-sky);
+            opacity: 0.6;
+        }
+
+        .item-card {
+            background: white;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-img-container {
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            min-height: 240px;
+            border-bottom: 1px solid #eef2ff;
+            cursor: pointer;
+        }
+        .card-img {
+            max-width: 100%;
+            max-height: 260px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 0.75rem;
+            display: block;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .card-img:hover {
+            transform: scale(1.02);
+        }
+
+        .card-info {
+            padding: 1.2rem;
+            flex: 1;
+        }
+
+        .badge-category {
+            background: var(--sesi-sky);
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .badge-delivered {
+            background: var(--sesi-success);
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #2c3e66;
+            font-size: 0.85rem;
+            margin: 6px 0;
+        }
+
+        .delivery-info {
+            background: #F0FDF4;
+            padding: 0.6rem;
+            border-radius: 1rem;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            border-left: 3px solid var(--sesi-success);
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .search-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        .search-container {
+            display: flex;
+            gap: 10px;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+        }
+        .search-input-wrapper {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-input {
+            width: 100%;
+            padding: 0.8rem 2.8rem 0.8rem 1.2rem;
+            border-radius: 2rem;
+            border: 1.5px solid var(--sesi-border);
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background: white;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--sesi-sky);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+            background: white;
+            padding: 4px;
+            border-radius: 50%;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.05s ease-out, box-shadow 0.05s ease-out;
+        }
+        .search-icon-microphone {
+            color: var(--sesi-sky);
+        }
+        .search-icon-microphone:hover {
+            color: var(--sesi-primary);
+            transform: scale(1.1);
+        }
+        .search-icon-clear {
+            color: var(--sesi-primary);
+        }
+        .search-icon-clear:hover {
+            color: var(--sesi-deep);
+            transform: scale(1.1);
+        }
+        /* Efeito de brilho e expansão no ícone do microfone */
+        .search-icon.listening {
+            animation: none;
+            filter: drop-shadow(0 0 8px rgba(59,130,246,0.8));
+        }
+        .search-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--sesi-primary);
+            color: white;
+        }
+        .search-btn:hover {
+            background: var(--sesi-deep);
+        }
+
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #3f5e8c;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 1.8rem;
+            padding: 1.8rem;
+        }
+
+        .zoom-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            cursor: pointer;
+        }
+        .zoom-modal-content {
+            max-width: 70%;
+            max-height: 70%;
+            width: auto;
+            height: auto;
+            background: transparent;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        .zoom-modal-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            border-radius: 1rem;
+        }
+        .close-zoom {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 2001;
+        }
+        .close-zoom:hover {
+            color: #ccc;
+        }
+        @media (max-width: 768px) {
+            .zoom-modal-content {
+                max-width: 90%;
+                max-height: 80%;
+            }
+            .close-zoom {
+                top: 10px;
+                right: 20px;
+                font-size: 35px;
+            }
+        }
+
+        @media (max-width: 680px) {
+            body { padding: 1rem; }
+            .header { flex-direction: column; align-items: start; gap: 12px; }
+            .items-grid { grid-template-columns: 1fr; }
+            .search-container { flex-direction: column; align-items: stretch; }
+            .search-input { min-width: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo-area">
+            <div class="logo-sesi"><i class="fas fa-chalkboard-user"></i></div>
+            <div class="logo-text">
+                <h1>SESI RORAIMA</h1>
+                <p><i class="fas fa-map-marker-alt"></i> Achados e Perdidos</p>
+            </div>
+        </div>
+        <div class="badge"><i class="fas fa-hand-peace"></i> Devolver é um ato de cidadania</div>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" data-tab="pending"><i class="fas fa-search"></i> Itens Aguardando</button>
+        <button class="tab-btn" data-tab="delivered"><i class="fas fa-check-circle"></i> Itens Entregues</button>
+    </div>
+
+    <div id="formRegisterSection" class="form-card">
+        <div class="form-title"><i class="fas fa-box-open"></i> Registrar novo item encontrado</div>
+        <form id="itemForm">
+            <div class="form-grid">
+                <div class="input-group"><label><i class="fas fa-tag"></i> Categoria *</label><select id="categoria" required><option value="">Selecione</option><option>Casaco</option><option>Garrafa</option><option>Bolsa</option><option>Eletrônico</option><option>Livro</option><option>Óculos</option><option>Outro</option></select></div>
+                <div class="input-group"><label><i class="fas fa-map-pin"></i> Local encontrado *</label><input type="text" id="local" placeholder="Ex: Pátio, Biblioteca" required></div>
+                <div class="input-group"><label><i class="fas fa-calendar-day"></i> Data *</label><input type="date" id="data" required></div>
+                <div class="input-group"><label><i class="fas fa-clock"></i> Horário *</label><input type="time" id="horario" required></div>
+                <div class="input-group"><label><i class="fas fa-tshirt"></i> Modelo/Descrição *</label><input type="text" id="modelo" placeholder="Ex: Jaqueta azul" required></div>
+                <div class="input-group">
+                    <label><i class="fas fa-image"></i> Foto *</label>
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Clique ou arraste uma imagem</p>
+                        <input type="file" id="foto" accept="image/jpeg,image/png,image/webp,image/jpg" style="display:none" required>
+                        <div class="preview-container" id="previewContainer" style="display:none;">
+                            <img id="imagePreview" class="image-preview" alt="Pré-visualização">
+                        </div>
+                        <div class="file-info" id="fileInfo"></div>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end;"><button type="submit" class="btn-primary"><i class="fas fa-save"></i> Registrar item</button></div>
+        </form>
+    </div>
+
+    <div id="pendingPanel" class="panel">
+        <div class="form-card" style="padding:1.5rem">
+            <div class="search-section">
+                <div class="search-container">
+                    <div class="search-input-wrapper" id="pendingWrapper">
+                        <input type="text" id="searchPendingInput" class="search-input" placeholder="Buscar por modelo, local ou categoria...">
+                        <i class="search-icon" id="pendingSearchIcon"></i>
+                    </div>
+                    <button id="pendingSearchBtn" class="search-btn"><i class="fas fa-search"></i> Buscar</button>
+                </div>
+            </div>
+            <div id="pendingItemsContainer" class="items-grid"></div>
+        </div>
+    </div>
+
+    <div id="deliveredPanel" class="panel" style="display:none">
+        <div class="form-card" style="padding:1.5rem">
+            <div class="search-section">
+                <div class="search-container">
+                    <div class="search-input-wrapper" id="deliveredWrapper">
+                        <input type="text" id="searchDeliveredInput" class="search-input" placeholder="Buscar por modelo ou nome do retirante...">
+                        <i class="search-icon" id="deliveredSearchIcon"></i>
+                    </div>
+                    <button id="deliveredSearchBtn" class="search-btn"><i class="fas fa-search"></i> Buscar</button>
+                </div>
+            </div>
+            <div id="deliveredItemsContainer" class="items-grid"></div>
+        </div>
+    </div>
+    <footer><i class="fas fa-hand-holding-heart"></i> SESI RORAIMA - Sistema de Achados e Perdidos</footer>
+</div>
+
+<div id="zoomModal" class="zoom-modal">
+    <span class="close-zoom">&times;</span>
+    <div class="zoom-modal-content">
+        <img id="zoomImage" src="" alt="Imagem ampliada">
+    </div>
+</div>
+
+<div id="deliveryModal" class="modal">
+    <div class="modal-content">
+        <h3 style="margin-bottom:1rem"><i class="fas fa-user-check"></i> Confirmar Entrega</h3>
+        <input type="hidden" id="modalItemId">
+        <div class="input-group"><label>Nome da pessoa que retirou *</label><input type="text" id="retiranteNome" placeholder="Nome completo" required></div>
+        <div class="input-group"><label>Data da entrega *</label><input type="date" id="entregaData" required></div>
+        <div class="input-group"><label>Horário da entrega *</label><input type="time" id="entregaHorario" required></div>
+        <div style="display:flex; gap:12px; margin-top:1.5rem; justify-content:flex-end">
+            <button class="btn-outline" id="closeModalBtn">Cancelar</button>
+            <button class="btn-primary" id="confirmDeliveryBtn"><i class="fas fa-check"></i> Confirmar entrega</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const DB_NAME = "SESI_AchadosDB";
+    const DB_VERSION = 3;
+    const STORE_NAME = "itens";
+    let db = null;
+    let mediaStream = null;
+    let audioContext = null;
+    let sourceNode = null;
+    let analyserNode = null;
+    let animationFrameId = null;
+    let currentActiveIcon = null;
+
+    // TOAST FLUTUANTE
+    function showToast(title, message, type = "success") {
+        const existingToasts = document.querySelectorAll('.toast-notification');
+        existingToasts.forEach(toast => toast.remove());
+        
+        const toastDiv = document.createElement("div");
+        toastDiv.className = `toast-notification toast-${type}`;
+        toastDiv.innerHTML = `
+            <div class="toast-icon"><i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i></div>
+            <div class="toast-content">
+                <div class="toast-title">${title}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <div class="toast-close"><i class="fas fa-times"></i></div>
+        `;
+        document.body.appendChild(toastDiv);
+        setTimeout(() => toastDiv.classList.add("show"), 10);
+        const closeBtn = toastDiv.querySelector(".toast-close");
+        closeBtn.addEventListener("click", () => {
+            toastDiv.classList.remove("show");
+            setTimeout(() => toastDiv.remove(), 300);
+        });
+        setTimeout(() => {
+            if (toastDiv && toastDiv.parentNode) {
+                toastDiv.classList.remove("show");
+                setTimeout(() => toastDiv.remove(), 300);
+            }
+        }, 4000);
+    }
+
+    // Função para parar a captura de áudio
+    async function stopVoiceCapture() {
+        if (animationFrameId) {
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+        }
+        if (sourceNode) {
+            try {
+                sourceNode.disconnect();
+            } catch(e) {}
+            sourceNode = null;
+        }
+        if (analyserNode) {
+            try {
+                analyserNode.disconnect();
+            } catch(e) {}
+            analyserNode = null;
+        }
+        if (audioContext) {
+            try {
+                await audioContext.close();
+            } catch(e) {}
+            audioContext = null;
+        }
+        if (mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+            mediaStream = null;
+        }
+        if (currentActiveIcon) {
+            currentActiveIcon.style.transform = 'scale(1)';
+            currentActiveIcon.style.filter = 'none';
+            currentActiveIcon = null;
+        }
+    }
+
+    // Função para iniciar captura de áudio e criar efeito no ícone do microfone
+    async function startVoiceReactiveIcon(iconElement) {
+        await stopVoiceCapture();
+        
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaStream = stream;
+            
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            analyserNode = audioContext.createAnalyser();
+            analyserNode.fftSize = 256;
+            sourceNode = audioContext.createMediaStreamSource(stream);
+            sourceNode.connect(analyserNode);
+            
+            const bufferLength = analyserNode.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            
+            audioContext.resume();
+            
+            currentActiveIcon = iconElement;
+            iconElement.style.transition = 'transform 0.05s linear, filter 0.05s linear';
+            iconElement.classList.add('listening');
+            
+            function updateIcon() {
+                if (!analyserNode || !iconElement || !currentActiveIcon) return;
+                
+                analyserNode.getByteFrequencyData(dataArray);
+                
+                let sum = 0;
+                for (let i = 0; i < bufferLength; i++) {
+                    sum += dataArray[i];
+                }
+                let avg = sum / bufferLength;
+                let intensity = avg / 255;
+                
+                // O ícone cresce e o brilho aumenta conforme a voz
+                let scale = 1 + (intensity * 1.2);
+                let glowIntensity = 5 + (intensity * 20);
+                let blurIntensity = 2 + (intensity * 6);
+                
+                iconElement.style.transform = `scale(${scale})`;
+                iconElement.style.filter = `drop-shadow(0 0 ${glowIntensity}px rgba(59,130,246,${0.6 + intensity * 0.4})) drop-shadow(0 0 ${blurIntensity}px rgba(59,130,246,${0.4 + intensity * 0.3}))`;
+                
+                animationFrameId = requestAnimationFrame(updateIcon);
+            }
+            
+            updateIcon();
+            
+        } catch (err) {
+            console.error("Erro ao acessar microfone:", err);
+            showToast("Falha ao Registrar", "Não foi possível acessar o microfone. Verifique as permissões.", "error");
+        }
+    }
+
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+            request.onerror = () => reject("Erro ao abrir banco de dados");
+            request.onsuccess = (e) => { db = e.target.result; resolve(db); };
+            request.onupgradeneeded = (e) => {
+                const dbUp = e.target.result;
+                if (!dbUp.objectStoreNames.contains(STORE_NAME)) {
+                    dbUp.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+                }
+            };
+        });
+    }
+
+    async function clearAllItems() {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction([STORE_NAME], "readwrite");
+            const store = tx.objectStore(STORE_NAME);
+            const request = store.clear();
+            request.onsuccess = () => resolve();
+            request.onerror = (err) => reject(err);
+        });
+    }
+
+    function saveItem(item) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction([STORE_NAME], "readwrite");
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.add(item);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = (err) => reject(err);
+        });
+    }
+
+    function updateItem(item) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction([STORE_NAME], "readwrite");
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.put(item);
+            req.onsuccess = () => resolve();
+            req.onerror = (err) => reject(err);
+        });
+    }
+
+    function deleteItemById(id) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction([STORE_NAME], "readwrite");
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.delete(id);
+            req.onsuccess = () => resolve();
+            req.onerror = (err) => reject(err);
+        });
+    }
+
+    function getAllItems() {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction([STORE_NAME], "readonly");
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.getAll();
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = (err) => reject(err);
+        });
+    }
+
+    function fileToBase64WithQuality(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, img.width, img.height);
+                    let quality = 0.92;
+                    let mimeType = file.type;
+                    if (mimeType === 'image/png') quality = 1;
+                    const base64String = canvas.toDataURL(mimeType, quality);
+                    resolve(base64String);
+                };
+                img.onerror = () => reject(new Error("Falha ao carregar imagem"));
+                img.src = e.target.result;
+            };
+            reader.onerror = () => reject(new Error("Erro ao ler arquivo"));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function getTodayDate() {
+        const hoje = new Date();
+        const year = hoje.getFullYear();
+        const month = String(hoje.getMonth() + 1).padStart(2, '0');
+        const day = String(hoje.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function getCurrentTime() {
+        const agora = new Date();
+        return `${agora.getHours().toString().padStart(2,'0')}:${agora.getMinutes().toString().padStart(2,'0')}`;
+    }
+
+    function validateTime(timeValue, dateValue) {
+        if (!timeValue || !dateValue) return true;
+        const today = getTodayDate();
+        if (dateValue === today) {
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const [hour, minute] = timeValue.split(':').map(Number);
+            if (hour > currentHour || (hour === currentHour && minute > currentMinute)) {
+                showToast("Falha ao Registrar", "Horário futuro não permitido para a data atual.", "error");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function setDateRestrictions() {
+        const today = getTodayDate();
+        const dataField = document.getElementById("data");
+        const entregaDataField = document.getElementById("entregaData");
+        if (dataField) dataField.setAttribute("max", today);
+        if (entregaDataField) entregaDataField.setAttribute("max", today);
+    }
+
+    function validateDate(dateValue, fieldName) {
+        if (!dateValue) return true;
+        const today = getTodayDate();
+        if (dateValue > today) {
+            showToast("Falha ao Registrar", `Data futura não permitida para ${fieldName}.`, "error");
+            return false;
+        }
+        return true;
+    }
+
+    function openZoom(imageSrc) {
+        const zoomModal = document.getElementById("zoomModal");
+        const zoomImage = document.getElementById("zoomImage");
+        zoomImage.src = imageSrc;
+        zoomModal.style.display = "flex";
+    }
+    function closeZoom() { document.getElementById("zoomModal").style.display = "none"; }
+
+    const form = document.getElementById("itemForm");
+    const categoria = document.getElementById("categoria");
+    const localInput = document.getElementById("local");
+    const dataInput = document.getElementById("data");
+    const horarioInput = document.getElementById("horario");
+    const modeloInput = document.getElementById("modelo");
+    const fotoInput = document.getElementById("foto");
+    const uploadArea = document.getElementById("uploadArea");
+    const previewContainer = document.getElementById("previewContainer");
+    const imagePreview = document.getElementById("imagePreview");
+    const fileInfo = document.getElementById("fileInfo");
+    const pendingContainer = document.getElementById("pendingItemsContainer");
+    const deliveredContainer = document.getElementById("deliveredItemsContainer");
+    const searchPendingInput = document.getElementById("searchPendingInput");
+    const searchDeliveredInput = document.getElementById("searchDeliveredInput");
+    const pendingSearchBtn = document.getElementById("pendingSearchBtn");
+    const deliveredSearchBtn = document.getElementById("deliveredSearchBtn");
+    const pendingSearchIcon = document.getElementById("pendingSearchIcon");
+    const deliveredSearchIcon = document.getElementById("deliveredSearchIcon");
+    const formRegisterSection = document.getElementById("formRegisterSection");
+
+    let currentPendingSearchTerm = "", currentDeliveredSearchTerm = "";
+    const modal = document.getElementById("deliveryModal");
+    const modalItemId = document.getElementById("modalItemId");
+    const retiranteNome = document.getElementById("retiranteNome");
+    const entregaData = document.getElementById("entregaData");
+    const entregaHorario = document.getElementById("entregaHorario");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const confirmDeliveryBtn = document.getElementById("confirmDeliveryBtn");
+
+    document.getElementById("zoomModal").addEventListener("click", function(e) {
+        if (e.target === this || e.target.classList.contains("close-zoom")) closeZoom();
+    });
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    function formatDate(dateStr) { if(!dateStr) return ''; const parts = dateStr.split('-'); if(parts.length===3) return `${parts[2]}/${parts[1]}/${parts[0]}`; return dateStr; }
+
+    function updateSearchIcon(inputElement, iconElement) {
+        const hasText = inputElement.value.trim().length > 0;
+        if (hasText) {
+            iconElement.className = "search-icon fas fa-times search-icon-clear";
+            iconElement.style.filter = 'none';
+        } else {
+            iconElement.className = "search-icon fas fa-microphone search-icon-microphone";
+        }
+    }
+
+    function startVoiceSearch(inputElement, panelType, iconElement) {
+        stopVoiceCapture();
+        startVoiceReactiveIcon(iconElement);
+        
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            showToast("Falha ao Registrar", "Seu navegador não suporta pesquisa por voz.", "error");
+            stopVoiceCapture();
+            return;
+        }
+        
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'pt-BR';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        
+        recognition.onresult = (event) => {
+            let finalTranscript = '';
+            
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript;
+                }
+            }
+            
+            if (finalTranscript) {
+                inputElement.value = finalTranscript;
+                updateSearchIcon(inputElement, iconElement);
+                if (panelType === 'pending') {
+                    performPendingSearch();
+                } else {
+                    performDeliveredSearch();
+                }
+                recognition.stop();
+                stopVoiceCapture();
+            }
+        };
+        
+        recognition.onerror = (event) => {
+            if (event.error !== 'no-speech') {
+                showToast("Falha ao Registrar", "Erro na captura de voz: " + event.error, "error");
+            }
+            stopVoiceCapture();
+        };
+        
+        recognition.onend = () => {
+            stopVoiceCapture();
+        };
+        
+        recognition.start();
+    }
+
+    dataInput.addEventListener("change", function() { if(!validateDate(dataInput.value, "a data do encontro")) dataInput.value = getTodayDate(); if(horarioInput.value && !validateTime(horarioInput.value, dataInput.value)) horarioInput.value = getCurrentTime(); });
+    horarioInput.addEventListener("change", function() { if(!validateTime(horarioInput.value, dataInput.value)) horarioInput.value = getCurrentTime(); });
+    if (entregaData) entregaData.addEventListener("change", function() { if(!validateDate(entregaData.value, "a data da entrega")) entregaData.value = getTodayDate(); if(entregaHorario.value && !validateTime(entregaHorario.value, entregaData.value)) entregaHorario.value = getCurrentTime(); });
+    if (entregaHorario) entregaHorario.addEventListener("change", function() { if(!validateTime(entregaHorario.value, entregaData.value)) entregaHorario.value = getCurrentTime(); });
+
+    imagePreview.addEventListener("click", function() { if(imagePreview.src) openZoom(imagePreview.src); });
+    fotoInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            if (!file.type.match('image.*')) { showToast("Falha ao Registrar", "Selecione um arquivo de imagem válido.", "error"); fotoInput.value = ""; previewContainer.style.display = "none"; fileInfo.innerText = ""; return; }
+            const reader = new FileReader();
+            reader.onload = (ev) => { imagePreview.src = ev.target.result; previewContainer.style.display = "flex"; fileInfo.innerText = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`; };
+            reader.readAsDataURL(file);
+        } else { previewContainer.style.display = "none"; fileInfo.innerText = ""; }
+    });
+    uploadArea.addEventListener("click", () => fotoInput.click());
+    uploadArea.addEventListener("dragover", (e) => { e.preventDefault(); uploadArea.style.background = "#EFF6FF"; });
+    uploadArea.addEventListener("dragleave", () => { uploadArea.style.background = "#F8FAFE"; });
+    uploadArea.addEventListener("drop", (e) => {
+        e.preventDefault(); uploadArea.style.background = "#F8FAFE";
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.match('image.*')) { fotoInput.files = e.dataTransfer.files; const changeEvent = new Event('change', { bubbles: true }); fotoInput.dispatchEvent(changeEvent); }
+        else if (file) showToast("Falha ao Registrar", "Arraste apenas imagens.", "error");
+    });
+
+    async function renderAll() {
+        if (!db) return;
+        const all = await getAllItems();
+        const pending = all.filter(i => i.status !== "delivered");
+        const delivered = all.filter(i => i.status === "delivered");
+        const filteredPending = currentPendingSearchTerm ? pending.filter(i => i.modelo.toLowerCase().includes(currentPendingSearchTerm) || i.local.toLowerCase().includes(currentPendingSearchTerm) || i.categoria.toLowerCase().includes(currentPendingSearchTerm)) : pending;
+        const filteredDelivered = currentDeliveredSearchTerm ? delivered.filter(i => i.modelo.toLowerCase().includes(currentDeliveredSearchTerm) || (i.retiradoPor && i.retiradoPor.toLowerCase().includes(currentDeliveredSearchTerm))) : delivered;
+        renderPending(filteredPending);
+        renderDelivered(filteredDelivered);
+    }
+
+    async function handleDeleteItem(id, event) {
+        event.stopPropagation();
+        if (confirm("Tem certeza que deseja excluir este item permanentemente?")) {
+            await deleteItemById(id);
+            await renderAll();
+            showToast("Sucesso!", "Item excluído com sucesso.", "success");
+        }
+    }
+
+    function renderPending(items) {
+        if(items.length === 0) { pendingContainer.innerHTML = `<div class="empty-container"><div class="empty-message"><i class="fas fa-box-open"></i> Nenhum item aguardando retirada</div></div>`; return; }
+        let html = "";
+        for(let item of items) {
+            const fotoHtml = item.fotoBase64 ? `<div class="card-img-container"><img src="${item.fotoBase64}" class="card-img" alt="Item" loading="lazy"></div>` : `<div class="card-img-container"><div style="padding:2rem;color:#aaa;"><i class="fas fa-image fa-3x"></i><p>Sem imagem</p></div></div>`;
+            html += `<div class="item-card" data-id="${item.id}">${fotoHtml}<div class="card-info"><span class="badge-category"><i class="fas fa-layer-group"></i> ${escapeHtml(item.categoria)}</span><h3 style="margin:8px 0 4px;">${escapeHtml(item.modelo)}</h3><div class="detail-row"><i class="fas fa-map-marker-alt"></i> <strong>Local:</strong> ${escapeHtml(item.local)}</div><div class="detail-row"><i class="far fa-calendar-alt"></i> <strong>Data encontrado:</strong> ${formatDate(item.data)} às ${item.horario}</div><div class="action-buttons"><button class="btn-success deliver-btn" data-id="${item.id}"><i class="fas fa-hand-holding-heart"></i> Entregar</button><button class="btn-danger delete-btn" data-id="${item.id}"><i class="fas fa-trash-alt"></i> Excluir</button></div></div></div>`;
+        }
+        pendingContainer.innerHTML = html;
+        document.querySelectorAll("#pendingItemsContainer .card-img, #pendingItemsContainer .card-img-container").forEach(el => el.addEventListener("click", (e) => { e.stopPropagation(); const img = el.classList ? el.querySelector(".card-img") : el; if(img && img.src) openZoom(img.src); }));
+        document.querySelectorAll(".deliver-btn").forEach(btn => btn.addEventListener("click", (e) => { e.stopPropagation(); openDeliveryModal(parseInt(btn.getAttribute("data-id"))); }));
+        document.querySelectorAll(".delete-btn").forEach(btn => btn.addEventListener("click", (e) => { handleDeleteItem(parseInt(btn.getAttribute("data-id")), e); }));
+    }
+
+    function renderDelivered(items) {
+        if(items.length === 0) { deliveredContainer.innerHTML = `<div class="empty-container"><div class="empty-message"><i class="fas fa-check-circle"></i> Nenhum item entregue ainda</div></div>`; return; }
+        let html = "";
+        for(let item of items) {
+            const fotoHtml = item.fotoBase64 ? `<div class="card-img-container"><img src="${item.fotoBase64}" class="card-img" alt="Item entregue" loading="lazy"></div>` : `<div class="card-img-container"><div style="padding:2rem;color:#aaa;"><i class="fas fa-image fa-3x"></i></div></div>`;
+            html += `<div class="item-card">${fotoHtml}<div class="card-info"><span class="badge-category badge-delivered"><i class="fas fa-check"></i> ENTREGUE</span><h3>${escapeHtml(item.modelo)}</h3><div class="detail-row"><i class="fas fa-map-marker-alt"></i> Encontrado em: ${escapeHtml(item.local)}</div><div class="delivery-info"><i class="fas fa-user-check"></i> <strong>Retirado por:</strong> ${escapeHtml(item.retiradoPor)}<br><i class="far fa-calendar-alt"></i> <strong>Entrega:</strong> ${formatDate(item.entregaData)} às ${item.entregaHorario}</div></div></div>`;
+        }
+        deliveredContainer.innerHTML = html;
+        document.querySelectorAll("#deliveredItemsContainer .card-img, #deliveredItemsContainer .card-img-container").forEach(el => el.addEventListener("click", (e) => { e.stopPropagation(); const img = el.classList ? el.querySelector(".card-img") : el; if(img && img.src) openZoom(img.src); }));
+    }
+
+    function openDeliveryModal(itemId) { modalItemId.value = itemId; entregaData.value = getTodayDate(); entregaData.setAttribute("max", getTodayDate()); entregaHorario.value = getCurrentTime(); retiranteNome.value = ""; modal.style.display = "flex"; }
+    async function confirmDelivery() {
+        const id = parseInt(modalItemId.value), nome = retiranteNome.value.trim(), dataEntrega = entregaData.value, horarioEntrega = entregaHorario.value;
+        if (!validateDate(dataEntrega, "a data da entrega") || !validateTime(horarioEntrega, dataEntrega)) return;
+        if(!nome || !dataEntrega || !horarioEntrega) { showToast("Falha ao Registrar", "Preencha todos os dados da pessoa que retirou.", "error"); return; }
+        const all = await getAllItems(); const item = all.find(i => i.id === id);
+        if(!item) { showToast("Falha ao Registrar", "Item não encontrado.", "error"); closeModal(); return; }
+        item.status = "delivered"; item.retiradoPor = nome; item.entregaData = dataEntrega; item.entregaHorario = horarioEntrega;
+        await updateItem(item); closeModal(); await renderAll(); showToast("Sucesso ao Registrar", "Item marcado como entregue com sucesso!", "success");
+    }
+    function closeModal() { modal.style.display = "none"; }
+
+    function performPendingSearch() { 
+        currentPendingSearchTerm = searchPendingInput.value.trim().toLowerCase(); 
+        renderAll(); 
+    }
+    function performDeliveredSearch() { 
+        currentDeliveredSearchTerm = searchDeliveredInput.value.trim().toLowerCase(); 
+        renderAll(); 
+    }
+    function clearPendingSearch() { 
+        searchPendingInput.value = ""; 
+        currentPendingSearchTerm = ""; 
+        renderAll(); 
+        updateSearchIcon(searchPendingInput, pendingSearchIcon);
+        stopVoiceCapture();
+    }
+    function clearDeliveredSearch() { 
+        searchDeliveredInput.value = ""; 
+        currentDeliveredSearchTerm = ""; 
+        renderAll(); 
+        updateSearchIcon(searchDeliveredInput, deliveredSearchIcon);
+        stopVoiceCapture();
+    }
+
+    pendingSearchIcon.addEventListener("click", () => {
+        const hasText = searchPendingInput.value.trim().length > 0;
+        if (hasText) {
+            clearPendingSearch();
+        } else {
+            startVoiceSearch(searchPendingInput, 'pending', pendingSearchIcon);
+        }
+    });
+
+    deliveredSearchIcon.addEventListener("click", () => {
+        const hasText = searchDeliveredInput.value.trim().length > 0;
+        if (hasText) {
+            clearDeliveredSearch();
+        } else {
+            startVoiceSearch(searchDeliveredInput, 'delivered', deliveredSearchIcon);
+        }
+    });
+
+    searchPendingInput.addEventListener("input", () => {
+        updateSearchIcon(searchPendingInput, pendingSearchIcon);
+        performPendingSearch();
+    });
+    searchDeliveredInput.addEventListener("input", () => {
+        updateSearchIcon(searchDeliveredInput, deliveredSearchIcon);
+        performDeliveredSearch();
+    });
+
+    pendingSearchBtn.addEventListener("click", performPendingSearch);
+    deliveredSearchBtn.addEventListener("click", performDeliveredSearch);
+    searchPendingInput.addEventListener("keypress", (e) => { if(e.key === "Enter") performPendingSearch(); });
+    searchDeliveredInput.addEventListener("keypress", (e) => { if(e.key === "Enter") performDeliveredSearch(); });
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!validateDate(dataInput.value, "a data do encontro")) return;
+        if (!validateTime(horarioInput.value, dataInput.value)) return;
+        
+        if(!categoria.value || !localInput.value || !dataInput.value || !horarioInput.value || !modeloInput.value || !fotoInput.files[0]) {
+            let missing = [];
+            if(!categoria.value) missing.push("Categoria");
+            if(!localInput.value) missing.push("Local");
+            if(!dataInput.value) missing.push("Data");
+            if(!horarioInput.value) missing.push("Horário");
+            if(!modeloInput.value) missing.push("Modelo/Descrição");
+            if(!fotoInput.files[0]) missing.push("Foto");
+            showToast("Falha ao Registrar", `Campos obrigatórios: ${missing.join(", ")}.`, "error");
+            return;
+        }
+        
+        const fotoBase64 = await fileToBase64WithQuality(fotoInput.files[0]);
+        const newItem = { categoria: categoria.value, local: localInput.value, data: dataInput.value, horario: horarioInput.value, modelo: modeloInput.value, fotoBase64: fotoBase64, status: "pending", dataCadastro: new Date().toISOString() };
+        await saveItem(newItem);
+        form.reset(); previewContainer.style.display = "none"; fileInfo.innerText = ""; fotoInput.value = "";
+        dataInput.value = getTodayDate(); horarioInput.value = getCurrentTime();
+        await renderAll();
+        showToast("Sucesso ao Registrar", "Item registrado com sucesso e já está visível no sistema!", "success");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const tab = btn.getAttribute("data-tab");
+            document.getElementById("pendingPanel").style.display = tab === "pending" ? "block" : "none";
+            document.getElementById("deliveredPanel").style.display = tab === "delivered" ? "block" : "none";
+            formRegisterSection.style.display = tab === "delivered" ? "none" : "block";
+            stopVoiceCapture();
+        });
+    });
+    closeModalBtn.addEventListener("click", closeModal);
+    confirmDeliveryBtn.addEventListener("click", confirmDelivery);
+    window.onclick = (e) => { if(e.target === modal) closeModal(); };
+
+    async function init() {
+        await openDB();
+        await clearAllItems();
+        const today = getTodayDate();
+        dataInput.value = today;
+        setDateRestrictions();
+        horarioInput.value = getCurrentTime();
+        updateSearchIcon(searchPendingInput, pendingSearchIcon);
+        updateSearchIcon(searchDeliveredInput, deliveredSearchIcon);
+        await renderAll();
+    }
+    init().catch(console.error);
+</script>
+</body>
+</html>
